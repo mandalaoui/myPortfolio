@@ -961,13 +961,6 @@ a.hub-action:hover {
     transform: scaleX(-1);
 }
 
-.hub-more-label {
-    margin: 0.4rem 0 -0.4rem;
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--hub-ink);
-}
-
 .hub-row {
     display: flex;
     gap: 1rem;
@@ -981,11 +974,8 @@ a.hub-action:hover {
     display: none;
 }
 
-.hub-row-wrap {
-    position: relative;
-}
-
-/* Desktop-only arrows (touch devices just swipe). */
+/* Arrow buttons for mouse users (the Projects swipe row, projectsRenderer.js;
+   touch devices just swipe). Shown only with a fine pointer. */
 .hub-arrow {
     display: none;
     position: absolute;
@@ -1215,89 +1205,378 @@ a.hub-action:hover {
     aspect-ratio: 9 / 16;
 }
 
-/* Stage = featured item + side column ("More" + row). The wrap holds the
-   stage's own arrow pair, used on narrow screens where the stage is the
-   swipe row (aiHub.js shows it only then; CSS only for a fine pointer). */
-.hub-stage-wrap {
-    position: relative;
+/* ── Studio (aiHub.js): numbered episode list, newest first and larger ──
+   Desktop (> 900px): the list beside a phone frame that previews the
+   selected video. Narrower: the list alone, with small covers in the rows. */
+@media (min-width: 901px) {
+    .hub-studio {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 17rem;
+        gap: 2.5rem;
+        align-items: center;
+    }
+
+    .hub-ep-cover {
+        display: none;
+    }
 }
 
-/* Position dots under the narrow swipe row (aiHub.js), same look as the
-   Projects dots. Shown only at <= 900px, where the stage scrolls. */
-.hub-dots {
-    display: none;
-    justify-content: center;
-    gap: 0.4rem;
-    padding-top: 0.25rem;
-}
-
-.hub-dots span {
-    width: 0.4rem;
-    height: 0.4rem;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.5);
-    transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.hub-dots span.active {
-    background: #fff;
-    transform: scale(1.35);
-}
-
-.hub-stage {
+.hub-list {
     display: flex;
     flex-direction: column;
-    gap: 1.1rem;
-}
-
-.hub-side {
-    display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: 0.8rem;
     min-width: 0;
 }
 
-.hub-side .hub-more-label {
-    margin: 0;
+.hub-list > .hub-eps {
+    align-self: stretch;
 }
 
-/* Wide screens: featured card and the row side by side, at matching heights. */
-@media (min-width: 901px) {
-    .hub-stage.has-side {
-        display: grid;
-        grid-template-columns: 32rem minmax(0, max-content);
-        justify-content: center;
-        align-items: stretch;
-        gap: 1.4rem;
+/* "Show more": a round arrow under the list (after LIST_LIMIT rows). */
+.hub-more {
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--hub-ink);
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.3rem 1rem;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+.hub-more svg {
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0.5rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0c5a8a;
+    box-shadow: 0 0.3rem 1rem rgba(8, 30, 70, 0.2);
+    transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.hub-more:hover svg {
+    background: #fff;
+}
+
+.hub-more[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.hub-more:focus-visible {
+    outline: 2px solid var(--hub-ink);
+    outline-offset: 3px;
+    border-radius: 0.6rem;
+}
+
+.hub-eps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.hub-ep {
+    font: inherit;
+    color: var(--hub-ink);
+    text-align: start;
+    text-decoration: none;
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.1rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.hub-ep:hover,
+.hub-ep.is-active {
+    background: rgba(255, 255, 255, 0.42);
+    border-color: rgba(255, 255, 255, 0.85);
+}
+
+.hub-ep:focus-visible {
+    outline: 2px solid var(--hub-ink);
+    outline-offset: 3px;
+}
+
+.hub-ep-num {
+    flex: none;
+    min-width: 3.2rem;
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: rgba(11, 37, 69, 0.4);
+    transition: color 0.2s ease;
+}
+
+.hub-ep.is-active .hub-ep-num {
+    color: #0c5a8a;
+}
+
+.hub-ep-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.hub-ep-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.hub-ep-meta {
+    font-size: 0.88rem;
+    color: var(--hub-ink-soft);
+}
+
+.hub-ep-desc {
+    display: none;
+    margin-top: 0.2rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--hub-ink-soft);
+}
+
+.hub-ep.is-active .hub-ep-desc {
+    display: block;
+}
+
+/* Topic tag: pinned to the row's far side (left in Hebrew, right in English). */
+.hub-ep-topic {
+    flex: none;
+    margin-inline-start: auto;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid rgba(11, 37, 69, 0.22);
+    background: rgba(255, 255, 255, 0.35);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--hub-ink-soft);
+    white-space: nowrap;
+}
+
+/* The newest item: larger, always highlighted, with its description. */
+.hub-ep.is-top {
+    padding: 1.25rem 1.3rem;
+    background: rgba(255, 255, 255, 0.5);
+    border-color: #fff;
+}
+
+.hub-ep.is-top .hub-ep-num {
+    font-size: 2.4rem;
+    color: #0c5a8a;
+}
+
+.hub-ep.is-top .hub-ep-title {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    font-size: 1.45rem;
+}
+
+.hub-ep.is-top .hub-ep-desc {
+    display: block;
+    font-size: 1rem;
+}
+
+.hub-ep-flag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.15rem;
+}
+
+/* The newest row carries its topic at the end of the flag line. */
+.hub-ep-flag .hub-ep-topic {
+    margin-inline-start: auto;
+}
+
+/* Covers in the rows (narrow screens only; desktop has the phone). */
+.hub-ep-cover {
+    flex: none;
+    width: 2.6rem;
+    aspect-ratio: 9 / 16;
+    border-radius: 0.45rem;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.hub-ep-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hub-ep-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.12rem 0.6rem;
+    border-radius: 999px;
+    background: #0c5a8a;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.hub-ep-new i {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #fbbf24;
+}
+
+.hub-ep-when {
+    font-size: 0.85rem;
+    color: var(--hub-ink-soft);
+}
+
+.hub-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.hub-phone {
+    width: 15rem;
+    padding: 0.55rem;
+    border-radius: 2.3rem;
+    background: #0b1b33;
+    box-shadow: 0 1.2rem 2.5rem rgba(8, 30, 70, 0.3);
+}
+
+.hub-phone-screen {
+    aspect-ratio: 9 / 16;
+    border-radius: 1.8rem;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hub-phone-screen video,
+.hub-phone-screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.hub-watch {
+    font: inherit;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.3rem;
+    border: none;
+    border-radius: 999px;
+    background: #fff;
+    color: #0c5a8a;
+    cursor: pointer;
+    box-shadow: 0 0.3rem 1rem rgba(8, 30, 70, 0.2);
+    transition: background-color 0.2s ease;
+}
+
+.hub-watch:hover {
+    background: #eef6ff;
+}
+
+.hub-watch:focus-visible {
+    outline: 2px solid var(--hub-ink);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hub-ep,
+    .hub-ep-num,
+    .hub-more svg {
+        transition: none;
+    }
+}
+
+/* Phones and narrow windows: the list alone. The newest row shows a larger
+   cover beside its text; the others a small cover at the far end. Only the
+   newest row shows a description (no hover on touch). */
+@media (max-width: 900px) {
+    .hub-screen {
+        display: none;
     }
 
-    .hub-stage.has-side > .hub-feat.is-vertical .hub-thumb-vertical {
-        width: 15rem;
+    .hub-eps {
+        gap: 0.45rem;
     }
 
-    .hub-stage.has-side .hub-card.is-vertical {
-        flex-basis: 12.5rem;
+    .hub-ep {
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.7rem 0.8rem;
     }
 
-    .hub-stage.has-side > .hub-feat:not(.is-vertical) {
-        flex-direction: column;
+    .hub-ep-num {
+        min-width: 2.3rem;
+        font-size: 1.25rem;
     }
 
-    .hub-stage.has-side > .hub-feat:not(.is-vertical) .hub-thumb {
-        flex: none;
+    .hub-ep-title {
+        font-size: 1rem;
     }
 
-    .hub-stage.has-side > .hub-feat .hub-feat-title {
-        font-size: clamp(1.5rem, 2.2vw, 1.9rem);
+    .hub-ep-meta {
+        font-size: 0.82rem;
     }
 
-    .hub-stage.has-side .hub-feat-desc {
-        font-size: 1.05rem;
+    .hub-ep-topic {
+        font-size: 0.72rem;
+        padding: 0.15rem 0.55rem;
     }
 
-    .hub-stage.has-side .hub-side {
-        justify-content: flex-end;
+    .hub-ep:not(.is-top) .hub-ep-desc {
+        display: none;
     }
+
+    .hub-ep.is-top {
+        align-items: flex-start;
+        padding: 0.8rem;
+    }
+
+    .hub-ep.is-top .hub-ep-cover {
+        width: 6.2rem;
+        border-radius: 0.7rem;
+    }
+
+    .hub-ep.is-top .hub-ep-num {
+        min-width: 0;
+        font-size: 1.6rem;
+    }
+
+    .hub-ep.is-top .hub-ep-title {
+        font-size: 1.12rem;
+    }
+
+    .hub-ep.is-top .hub-ep-desc {
+        font-size: 0.88rem;
+    }
+}
 }
 
 .hub-thumb.is-playable {
@@ -1354,94 +1633,6 @@ button.hub-action:hover {
         min-height: 0;
         align-self: center;
         margin: 1rem auto 0.4rem;
-    }
-}
-
-/* Phones and tablets: one swipeable row of equal cards. The featured item is
-   just the first card ("Latest · Video"); the side column's wrappers step
-   aside so all cards share the stage as their scroller. */
-@media (max-width: 900px) {
-    .hub-stage.has-side {
-        flex-direction: row;
-        justify-content: safe center; /* centered when all cards fit, else start */
-        gap: 0.8rem;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
-        padding: 0.2rem 0.1rem 0.6rem;
-    }
-
-    .hub-stage.has-side::-webkit-scrollbar {
-        display: none;
-    }
-
-    .hub-dots:not([hidden]) {
-        display: flex;
-    }
-
-    .hub-stage.has-side .hub-side,
-    .hub-stage.has-side .hub-row-wrap,
-    .hub-stage.has-side .hub-row {
-        display: contents;
-    }
-
-    .hub-stage.has-side .hub-more-label,
-    .hub-stage.has-side .hub-arrow {
-        display: none;
-    }
-
-    .hub-stage.has-side > .hub-feat,
-    .hub-stage.has-side .hub-card {
-        flex: 0 0 min(44%, 13rem);
-        flex-direction: column;
-        gap: 0;
-        scroll-snap-align: start;
-    }
-
-    .hub-stage.has-side > .hub-feat .hub-thumb,
-    .hub-stage.has-side > .hub-feat .hub-thumb-vertical {
-        width: auto;
-        align-self: stretch;
-        margin: 0.6rem 0.6rem 0;
-    }
-
-    .hub-stage.has-side > .hub-feat:not(.is-vertical) .hub-thumb {
-        flex: none;
-        min-height: 0;
-        height: 8rem;
-    }
-
-    .hub-stage.has-side > .hub-feat .hub-feat-body,
-    [dir="rtl"] .hub-stage.has-side > .hub-feat .hub-feat-body {
-        justify-content: flex-start;
-        gap: 0.35rem;
-        padding: 0.8rem 0.9rem 1rem;
-    }
-
-    .hub-stage.has-side .hub-feat-title,
-    .hub-stage.has-side .hub-card-title {
-        font-family: inherit;
-        font-size: 1rem;
-        font-weight: 600;
-        line-height: 1.35;
-    }
-
-    .hub-stage.has-side .hub-feat-desc {
-        display: none;
-    }
-
-    .hub-stage.has-side .hub-kind {
-        font-size: 0.85rem;
-    }
-
-    .hub-stage.has-side .hub-action {
-        font-size: 0.95rem;
-    }
-
-    .hub-stage.has-side .hub-thumb-vertical .hub-play {
-        width: 2.8rem;
-        height: 2.8rem;
-        padding: 0.7rem;
     }
 }
 
