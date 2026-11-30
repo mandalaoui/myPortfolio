@@ -217,48 +217,87 @@
         // row where the featured item is the first card (see styles.css).
         if (list.length) {
             const hasSide = list.length > 1;
-            html += '<div class="hub-stage' + (hasSide ? ' has-side' : '') + '">' + featured(list[0], s, l);
+            // Two arrow pairs, one per scroller: the side row (wide screens) and
+            // the whole stage (narrow screens, where the stage is the swipe row).
+            // updateArrows() shows a pair only while its scroller can scroll.
+            const chevron = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            const arrows = (target) => [
+                '<button type="button" class="hub-arrow hub-arrow-prev" data-dir="-1" data-target="' + target + '" aria-label="' + esc(s.prev) + '" hidden>' + chevron + '</button>',
+                '<button type="button" class="hub-arrow hub-arrow-next" data-dir="1" data-target="' + target + '" aria-label="' + esc(s.next) + '" hidden>' + chevron + '</button>'
+            ];
+            const stageArrows = hasSide ? arrows('.hub-stage') : ['', ''];
+            html += '<div class="hub-stage-wrap">' + stageArrows[0] +
+                '<div class="hub-stage' + (hasSide ? ' has-side' : '') + '">' + featured(list[0], s, l);
             if (hasSide) {
-                const chevron = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                const rowArrows = arrows('.hub-row');
                 html += '<div class="hub-side">' +
                     '<p class="hub-more-label">' + esc(s.more) + '</p>' +
-                    '<div class="hub-row-wrap">' +
-                    '<button type="button" class="hub-arrow hub-arrow-prev" data-dir="-1" aria-label="' + esc(s.prev) + '" hidden>' + chevron + '</button>' +
+                    '<div class="hub-row-wrap">' + rowArrows[0] +
                     '<div class="hub-row">' + list.slice(1).map((it) => card(it, s, l)).join('') + '</div>' +
-                    '<button type="button" class="hub-arrow hub-arrow-next" data-dir="1" aria-label="' + esc(s.next) + '" hidden>' + chevron + '</button>' +
-                    '</div></div>';
+                    rowArrows[1] + '</div></div>';
             }
-            html += '</div>';
+            html += '</div>' + stageArrows[1] + '</div>';
+            // Position dots for the narrow swipe row, like the Projects row
+            // (CSS shows them only at that width; updateDots() marks the scroll
+            // position and hides them when all cards fit).
+            if (hasSide) html += '<div class="hub-dots" aria-hidden="true">' + list.map(() => '<span></span>').join('') + '</div>';
         }
         root.innerHTML = html;
         setupRow();
     }
 
-    // Desktop arrows: shown only while there is more to scroll in that direction.
+    // Arrows for mouse users (CSS shows them only with a fine pointer): each
+    // pair belongs to the scroller named in data-target, and an arrow is shown
+    // only while there is more to scroll in its direction. A scroller that
+    // doesn't scroll in the current layout (max <= 0) hides both.
     // scrollLeft is negative in RTL, so positions are measured with Math.abs.
     function updateArrows() {
-        const row = root.querySelector('.hub-row');
-        if (!row) return;
-        const max = row.scrollWidth - row.clientWidth;
-        const pos = Math.abs(row.scrollLeft);
-        const prev = root.querySelector('.hub-arrow-prev');
-        const next = root.querySelector('.hub-arrow-next');
-        if (!prev || !next) return; // "Coming soon" row has no arrows
-        prev.hidden = pos <= 2;
-        next.hidden = pos >= max - 2;
+        root.querySelectorAll('.hub-arrow').forEach((arrow) => {
+            const scroller = root.querySelector(arrow.getAttribute('data-target'));
+            if (!scroller) return;
+            // Only a real scroller counts: on wide screens the stage isn't one,
+            // even though the row arrows poke out of it (that is overflow too).
+            const scrolls = /auto|scroll/.test(getComputedStyle(scroller).overflowX);
+            const max = scrolls ? scroller.scrollWidth - scroller.clientWidth : 0;
+            const pos = Math.abs(scroller.scrollLeft);
+            arrow.hidden = Number(arrow.getAttribute('data-dir')) < 0 ? pos <= 2 : pos >= max - 2;
+        });
+    }
+
+    let dotsFrame = 0;
+    function updateDots() {
+        dotsFrame = 0;
+        const dots = root.querySelector('.hub-dots');
+        const stage = root.querySelector('.hub-stage');
+        if (!dots || !stage) return;
+        const scrolls = /auto|scroll/.test(getComputedStyle(stage).overflowX);
+        dots.hidden = !scrolls || stage.scrollWidth - stage.clientWidth <= 2;
+        if (dots.hidden) return;
+        // About two cards fit at once, so "closest to center" would never mark
+        // the first or last one: map the scroll progress onto the dots instead
+        // (first dot at the start, last at the end). Math.abs: RTL is negative.
+        const n = dots.children.length;
+        const progress = Math.abs(stage.scrollLeft) / (stage.scrollWidth - stage.clientWidth);
+        const active = Math.round(Math.min(1, progress) * (n - 1));
+        Array.from(dots.children).forEach((dot, i) => dot.classList.toggle('active', i === active));
+    }
+
+    function onScroll() {
+        updateArrows();
+        if (!dotsFrame) dotsFrame = requestAnimationFrame(updateDots);
     }
 
     function setupRow() {
-        const row = root.querySelector('.hub-row');
-        if (!row) return;
-        row.addEventListener('scroll', updateArrows, { passive: true });
+        root.querySelectorAll('.hub-row, .hub-stage').forEach((el) =>
+            el.addEventListener('scroll', onScroll, { passive: true }));
         updateArrows();
+        updateDots();
     }
 
     root.addEventListener('click', (e) => {
         const arrow = e.target.closest('.hub-arrow');
         if (!arrow) return;
-        const row = root.querySelector('.hub-row');
+        const row = root.querySelector(arrow.getAttribute('data-target'));
         const rtl = document.documentElement.getAttribute('dir') === 'rtl';
         const step = Number(arrow.getAttribute('data-dir')) * (rtl ? -1 : 1);
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -267,7 +306,7 @@
         row.scrollTo({ left: target, behavior: reduce ? 'auto' : 'smooth' });
     });
 
-    window.addEventListener('resize', updateArrows);
+    window.addEventListener('resize', () => { updateArrows(); updateDots(); });
 
     root.addEventListener('click', (e) => {
         const chip = e.target.closest('.hub-chip');
