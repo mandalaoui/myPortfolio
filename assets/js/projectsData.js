@@ -38,7 +38,7 @@ export const projectsData = [
     type: "academic",
     ai: true,
     image: "images/AI_Marketplace.webp",
-    video: "videos/AI_Marketplace.mp4",
+    video: "https://res.cloudinary.com/dpwwlrcvz/video/upload/AI_Marketplace_wmpnm1.mp4",
     summary:
       "A marketplace where creators build AI automations and sell them as products.",
     highlights: [
@@ -153,7 +153,7 @@ export const projectsData = [
     short: "Coupon store with atomic purchases",
     type: "independent",
     image: "images/couponMarketplace.webp",
-    video: "videos/couponMarketplace.mp4",
+    video: "https://res.cloudinary.com/dpwwlrcvz/video/upload/couponMarketplace_noiorr.mp4",
     summary:
       "A digital coupon store with customer, admin and reseller flows, and atomic purchases that prevent duplicate sales.",
     tags: ["React", "Node.js", "MongoDB", "Docker Compose"],

@@ -10,7 +10,7 @@
 //   meta:   video -> duration text ('4:12'); deck -> slide count; article -> minutes
 //   source: shown on videos (e.g. 'YouTube')
 //   url:    external link (video page, hosted deck, article)
-//   video:  a video file on this site (videos/hub/...); plays in the site's
+//   video:  a video on Cloudinary (res.cloudinary.com/...mp4); plays in the site's
 //           video modal instead of opening a link
 //   poster: optional cover image path (shown instead of the generic icon)
 //   vertical: true for 9:16 videos (shorts/reels): upright cover + upright player
@@ -18,10 +18,22 @@
     const ITEMS = [
         {
             type: 'video',
+            meta: '0:39',
+            poster: 'images/hub/system-prompt-vs-user-prompt.webp',
+            vertical: true,
+            video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/system-prompt-vs-user-prompt_s4tf9a.mp4',
+            title: { en: 'System prompt vs user prompt', he: 'System prompt מול User prompt' },
+            desc: {
+                en: 'Same question, two different answers: how custom instructions change what the model replies.',
+                he: 'אותה שאלה, שתי תשובות שונות: איך הוראות מותאמות אישית משנות את התשובה של המודל.'
+            }
+        },
+        {
+            type: 'video',
             meta: '0:36',
             poster: 'images/hub/chatgpt-vs-gemini-vs-claude.webp',
             vertical: true,
-            video: 'videos/hub/chatgpt-vs-gemini-vs-claude.mp4',
+            video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/chatgpt-vs-gemini-vs-claude_o89unf.mp4',
             title: { en: 'ChatGPT vs Gemini vs Claude', he: 'ChatGPT מול Gemini מול Claude' },
             desc: {
                 en: 'ChatGPT, Gemini or Claude? A quick guide to which one to use.',
@@ -33,7 +45,7 @@
             meta: '0:54',
             poster: 'images/hub/what-is-an-llm.webp',
             vertical: true,
-            video: 'videos/hub/what-is-an-llm.mp4',
+            video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/what-is-an-llm_kop2rb.mp4',
             title: { en: 'What is an LLM?', he: 'מה זה LLM?' },
             desc: {
                 en: 'How a large language model writes your answer, one token at a time.',
@@ -45,7 +57,7 @@
             meta: '0:47',
             poster: 'images/hub/claude-vs-claude-code.webp',
             vertical: true,
-            video: 'videos/hub/claude-vs-claude-code.mp4?v=2',
+            video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/claude-vs-claude-code_g0ii4r.mp4',
             title: { en: 'Claude vs Claude Code', he: 'Claude מול Claude Code' },
             desc: {
                 en: 'Claude or Claude Code? A quick look at which one fits you.',

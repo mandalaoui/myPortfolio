@@ -21,7 +21,7 @@ const dist = path.join(root, "dist");
 const INCLUDE = [
     "index.html", "privacy.html", "terms.html", "accessibility.html",
     "_headers", "favicon.ico", "laptop.glb", "Omer_Mandalaoui_CV.pdf",
-    "assets", "images", "videos"
+    "assets", "images"                        // videos are on Cloudinary
 ];
 // Never published, wherever they are.
 const SKIP_DIRS = new Set(["src"]);          // image originals (images/src, images/avatar/src)

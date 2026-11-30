@@ -91,8 +91,8 @@ GitHub: (קישור, אם יש)
 
 ### 1.6 סרטון
 
-- **Cloudinary** (מומלץ): להדביק את קישור ה-mp4 ב-`video`. מותר במדיניות האבטחה (CSP).
-- **קובץ מקומי:** לשים ב-`videos/` ולכתוב `video: "videos/name.mp4"`. מתאים רק לקבצים קטנים.
+- **כל הסרטונים יושבים ב-Cloudinary**, בתיקיות `portfolio/videos/Projects` (פרויקטים) ו-`portfolio/videos/AI Hub`, ולא בריפו (`videos/` ב-`.gitignore`). להעלות שם את הקובץ ולהדביק ב-`video` את הקישור: `https://res.cloudinary.com/dpwwlrcvz/video/upload/<public id>.mp4`. מותר במדיניות האבטחה (CSP).
+- **החלפת סרטון:** להעלות את הקובץ החדש (Cloudinary נותן לו public id חדש עם סיומת אקראית) ולעדכן את הקישור. קישור חדש = אין בעיית מטמון.
 - **YouTube, Vimeo וכדומה לא יעבדו** בנגן של האתר (חסום ב-CSP, `frame-src 'none'`). לשים קישור כזה ב-`live` או להעלות ל-Cloudinary.
 
 ### 1.7 הצ'אט (AI Omer)
@@ -128,16 +128,16 @@ GitHub: (קישור, אם יש)
 
 | מה | איפה |
 |---|---|
-| סרטון (MP4, מכווץ לאתר) | `videos/hub/<name>.mp4` |
-| מקור הסרטון (לא עולה לאתר) | `videos/src/hub/<name>.mp4` |
+| סרטון (MP4, מכווץ לאתר) | Cloudinary, תיקייה `portfolio/videos/AI Hub` (עותק מקומי ב-`videos/hub/<name>.mp4`, לא ב-git) |
+| מקור הסרטון (לא ב-git) | `videos/src/hub/<name>.mp4` |
 | תמונה מקדימה (WebP, עד 540×960 לאנכי) | `images/hub/<name>.webp` |
 | מקור התמונה (PNG/JPG, לא עולה לאתר) | `images/src/hub/` |
 
 שם קובץ: אותיות לטיניות קטנות, מקפים, בלי רווחים (`claude-vs-claude-code.mp4`).
 בפריט: `poster: 'images/hub/<name>.webp'`, ולסרטון אנכי (9:16) גם `vertical: true`.
 
-**סרטון שמתנגן באתר** (במקום קישור חיצוני): `video: 'videos/hub/<name>.mp4'` במקום `url`. הוא נפתח בנגן הסרטונים של האתר.
-כיווץ לפני שמכניסים (המקור נשמר ב-`videos/src/hub/`). לסרטון אנכי `scale=720:1280`, לרוחבי `scale=1280:720`:
+**סרטון שמתנגן באתר** (במקום קישור חיצוני): `video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/<public id>.mp4'` במקום `url`. הוא נפתח בנגן הסרטונים של האתר.
+סדר העבודה: מכווצים (המקור נשמר ב-`videos/src/hub/`), מעלים את הקובץ המכווץ מ-`videos/hub/` לתיקייה `portfolio/videos/AI Hub` ב-Cloudinary, ומדביקים את הקישור. (העברת קובץ בין תיקיות ב-Cloudinary לא משנה את הקישור.) לסרטון אנכי `scale=720:1280`, לרוחבי `scale=1280:720`:
 
 ```bash
 ffmpeg -i videos/src/hub/NAME.mp4 -vf "scale=720:1280:flags=lanczos" -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart videos/hub/NAME.mp4

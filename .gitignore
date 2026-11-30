@@ -1,4 +1,6 @@
-videos/*.mp4
+# Videos are served from Cloudinary (see CONTENT_GUIDE.md); the files here
+# (originals in videos/src/, upload copies) stay local only.
+videos/
 .env.*
 .env
 .env.local
@@ -6,5 +8,3 @@ node_modules
 logs/
 dist/
 
-# Original (uncompressed) videos, kept locally only; the site uses videos/hub/ etc.
-videos/src/
