@@ -45,10 +45,10 @@
             ep: 4,
             date: '2026-11-30',
             topic: { en: 'Prompting', he: 'פרומפטים' },
-            meta: '0:39',
+            meta: '0:38',
             poster: 'images/hub/system-prompt-vs-user-prompt.webp?v=2',
             vertical: true,
-            video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/system-prompt-vs-user-prompt_s4tf9a.mp4',
+            video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/v1796068326/System_prompt_vs_user_prompt_copy_xqijhg.mp4',
             title: { en: 'System prompt vs user prompt', he: 'System prompt מול User prompt' },
             desc: {
                 en: 'Same question, two different answers: how custom instructions change what the model replies.',
