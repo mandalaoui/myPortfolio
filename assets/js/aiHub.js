@@ -27,6 +27,21 @@
     const ITEMS = [
         {
             type: 'video',
+            ep: 5,
+            date: '2026-11-30',
+            topic: { en: 'Privacy', he: 'פרטיות' },
+            meta: '1:10',
+            poster: 'images/hub/your-chats-arent-a-vault.webp',
+            vertical: true,
+            video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/your-chats-arent-a-vault_xyeseu.mp4',
+            title: { en: "Your chats aren't a vault", he: "הצ'אטים שלכם הם לא כספת" },
+            desc: {
+                en: 'Where your chats go, what never to share with a chatbot, and the settings that keep more of it private.',
+                he: "לאן הצ'אטים שלכם הולכים, מה אף פעם לא לשתף עם צ'אטבוט, ואילו הגדרות שומרות על יותר פרטיות."
+            }
+        },
+        {
+            type: 'video',
             ep: 4,
             date: '2026-11-30',
             topic: { en: 'Prompting', he: 'פרומפטים' },
