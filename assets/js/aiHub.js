@@ -19,7 +19,7 @@
         {
             type: 'video',
             meta: '0:39',
-            poster: 'images/hub/system-prompt-vs-user-prompt.webp',
+            poster: 'images/hub/system-prompt-vs-user-prompt.webp?v=2',
             vertical: true,
             video: 'https://res.cloudinary.com/dpwwlrcvz/video/upload/system-prompt-vs-user-prompt_s4tf9a.mp4',
             title: { en: 'System prompt vs user prompt', he: 'System prompt מול User prompt' },
